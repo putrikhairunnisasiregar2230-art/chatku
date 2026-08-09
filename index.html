@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0,
+               maximum-scale=1.0, user-scalable=no">
+
+<title>ChatKu</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #d7dbd6;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+}
+
+/* APP */
+
+.app {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: #efeae2;
+}
+
+/* HEADER */
+
+.header {
+    height: 64px;
+    min-height: 64px;
+    background: #075e54;
+    color: white;
+
+    display: flex;
+    align-items: center;
+
+    padding: 8px 12px;
+    gap: 10px;
+
+    box-shadow: 0 1px 4px rgba(0,0,0,.25);
+
+    z-index: 10;
+}
+
+.avatar {
+    width: 44px;
+    height: 44px;
+
+    border-radius: 50%;
+
+    background: #d9fdd3;
+    color: #075e54;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 20px;
+    font-weight: bold;
+
+    flex-shrink: 0;
+}
+
+.user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-name {
+    font-size: 17px;
+    font-weight: bold;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.status {
+    font-size: 12px;
+    margin-top: 3px;
+    opacity: .9;
+}
+
+.menu-button {
+    width: 40px;
+    height: 40px;
+
+    border: none;
+    background: transparent;
+
+    color: white;
+
+    font-size: 24px;
+
+    cursor: pointer;
+}
+
+/* CHAT */
+
+.chat {
+    flex: 1;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: 12px 9px 15px;
+
+    background-color: #efeae2;
+
+    background-image:
+        radial-gradient(
+            rgba(0,0,0,.035) 1px,
+            transparent 1px
+        );
+
+    background-size: 20px 20px;
+
+    scroll-behavior: smooth;
+}
+
+/* MESSAGE */
+
+.message {
+    width: 100%;
+
+    display: flex;
+
+    margin: 5px 0;
+}
+
+.message.me {
+    justify-content: flex-end;
+}
+
+.message.other {
+    justify-content: flex-start;
+}
+
+.bubble {
+    max-width: min(80%, 430px);
+
+    padding:
+        7px
+        9px
+        6px
+        9px;
+
+    border-radius: 8px;
+
+    box-shadow:
+        0 1px 1px rgba(0,0,0,.10);
+
+    font-size: 15px;
+
+    line-height: 1.4;
+
+    word-wrap: break-word;
+
+    overflow-wrap: anywhere;
+}
+
+.message.me .bubble {
+    background: #d9fdd3;
+    border-top-right-radius: 2px;
+}
+
+.message.other .bubble {
+    background: #ffffff;
+    border-top-left-radius: 2px;
+}
+
+.message-text {
+    white-space: pre-wrap;
+    display: inline;
+}
+
+.meta {
+    display: inline-block;
+
+    margin-left: 8px;
+
+    font-size: 10px;
+
+    color: #667781;
+
+    white-space: nowrap;
+}
+
+.check {
+    color: #53bdeb;
+
+    font-weight: bold;
+
+    letter-spacing: -2px;
+}
+
+/* EMPTY */
+
+.empty {
+    width: 100%;
+
+    text-align: center;
+
+    color: #667781;
+
+    font-size: 14px;
+
+    margin-top: 35vh;
+
+    line-height: 1.6;
+}
+
+/* INPUT AREA */
+
+.input-area {
+    min-height: 60px;
+
+    padding: 7px;
+
+    display: flex;
+    align-items: flex-end;
+
+    gap: 6px;
+
+    background: #f0f2f5;
+
+    border-top: 1px solid #ddd;
+}
+
+.input-box {
+    flex: 1;
+
+    min-height: 44px;
+    max-height: 120px;
+
+    display: flex;
+    align-items: flex-end;
+
+    background: white;
+
+    border: 1px solid #ddd;
+
+    border-radius: 23px;
+
+    padding-left: 7px;
+    padding-right: 7px;
+
+    overflow: hidden;
+}
+
+.attach {
+    width: 38px;
+    height: 43px;
+
+    border: none;
+
+    background: transparent;
+
+    color: #54656f;
+
+    font-size: 24px;
+
+    cursor: pointer;
+}
+
+#messageInput {
+    flex: 1;
+
+    width: 100%;
+
+    min-height: 42px;
+    max-height: 110px;
+
+    resize: none;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    font-size: 16px;
+
+    line-height: 21px;
+
+    padding:
+        10px
+        4px
+        9px
+        4px;
+}
+
+.send-button {
+    width: 45px;
+    height: 45px;
+
+    flex-shrink: 0;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: #075e54;
+
+    color: white;
+
+    font-size: 20px;
+
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.send-button:active {
+    transform: scale(.92);
+}
+
+.send-button:disabled {
+    opacity: .5;
+}
+
+/* CONNECTION */
+
+.connection {
+    position: fixed;
+
+    top: 70px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: 100;
+
+    display: none;
+
+    background: #fff3cd;
+
+    color: #664d03;
+
+    padding: 8px 14px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+
+    max-width: 90%;
+
+    text-align: center;
+
+    box-shadow:
+        0 2px 8px rgba(0,0,0,.15);
+}
+
+.connection.show {
+    display: block;
+}
+
+/* MODAL */
+
+.modal {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 200;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(0,0,0,.55);
+
+    padding: 20px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 380px;
+
+    background: white;
+
+    border-radius: 18px;
+
+    padding: 24px;
+
+    box-shadow:
+        0 15px 50px rgba(0,0,0,.3);
+}
+
+.modal-card h2 {
+    margin:
+        0
+        0
+        8px;
+}
+
+.modal-card p {
+    color: #667781;
+
+    font-size: 14px;
+
+    line-height: 1.5;
+
+    margin-bottom: 16px;
+}
+
+.modal-card input {
+    width: 100%;
+
+    border:
+        1px
+        solid
+        #ddd;
+
+    border-radius: 10px;
+
+    padding: 13px;
+
+    outline: none;
+
+    font-size: 16px;
+}
+
+.modal-card button {
+    width: 100%;
+
+    margin-top: 12px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    padding: 13px;
+
+    background: #075e54;
+
+    color: white;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+/* RESPONSIVE */
+
+@media (min-width: 700px) {
+
+    .app {
+        max-width: 700px;
+
+        box-shadow:
+            0 0 30px rgba(0,0,0,.15);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="avatar">
+            C
+        </div>
+
+        <div class="user-info">
+
+            <div class="user-name">
+                ChatKu
+            </div>
+
+            <div
+                class="status"
+                id="statusText">
+                Menghubungkan...
+            </div>
+
+        </div>
+
+        <button
+            class="menu-button"
+            id="menuButton">
+            ⋮
+        </button>
+
+    </header>
+
+
+    <!-- CONNECTION -->
+
+    <div
+        class="connection"
+        id="connection">
+        Menghubungkan ke Firebase...
+    </div>
+
+
+    <!-- CHAT -->
+
+    <main
+        class="chat"
+        id="chat">
+
+        <div class="empty">
+            Belum ada pesan.<br>
+            Kirim pesan dari salah satu HP.
+        </div>
+
+    </main>
+
+
+    <!-- INPUT -->
+
+    <div class="input-area">
+
+        <div class="input-box">
+
+            <button
+                class="attach"
+                id="attachButton">
+                ＋
+            </button>
+
+            <textarea
+                id="messageInput"
+                rows="1"
+                maxlength="5000"
+                placeholder="Ketik pesan..."
+                autocomplete="off"></textarea>
+
+        </div>
+
+        <button
+            class="send-button"
+            id="sendButton">
+            ➤
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- NAME MODAL -->
+
+<div
+    class="modal"
+    id="nameModal">
+
+    <div class="modal-card">
+
+        <h2>
+            Selamat datang 👋
+        </h2>
+
+        <p>
+            Masukkan nama yang ingin ditampilkan
+            sebagai pengirim pesan.
+        </p>
+
+        <input
+            id="nameInput"
+            maxlength="30"
+            placeholder="Contoh: HP 1">
+
+        <button id="saveNameButton">
+            Masuk Chat
+        </button>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+
+/*
+====================================================
+ FIREBASE IMPORT
+====================================================
+*/
+
+import {
+    initializeApp
+} from
+"https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+
+
+import {
+    getAuth,
+    signInAnonymously,
+    onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    query,
+    orderBy,
+    onSnapshot,
+    serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+
+/*
+====================================================
+ FIREBASE CONFIG
+====================================================
+*/
+
+const firebaseConfig = {
+
+    apiKey:
+        "AIzaSyC5uUzlZto49vFGV7PvZLlzlQ9BXRSf-js",
+
+    authDomain:
+        "web-app-b136e.firebaseapp.com",
+
+    projectId:
+        "web-app-b136e",
+
+    storageBucket:
+        "web-app-b136e.firebasestorage.app",
+
+    messagingSenderId:
+        "1047252384225",
+
+    appId:
+        "1:1047252384225:web:487580283f536107203aa0",
+
+    measurementId:
+        "G-VED4TSMQXL"
+};
+
+
+/*
+====================================================
+ INITIALIZE FIREBASE
+====================================================
+*/
+
+const firebaseApp =
+    initializeApp(firebaseConfig);
+
+const auth =
+    getAuth(firebaseApp);
+
+const db =
+    getFirestore(firebaseApp);
+
+
+/*
+====================================================
+ ROOM ID
+
+ HP 1 DAN HP 2 HARUS SAMA
+====================================================
+*/
+
+const ROOM_ID =
+    "chatku-room-001";
+
+
+/*
+====================================================
+ ELEMENT
+====================================================
+*/
+
+const chat =
+    document.getElementById("chat");
+
+const input =
+    document.getElementById("messageInput");
+
+const sendButton =
+    document.getElementById("sendButton");
+
+const statusText =
+    document.getElementById("statusText");
+
+const connection =
+    document.getElementById("connection");
+
+const nameModal =
+    document.getElementById("nameModal");
+
+const nameInput =
+    document.getElementById("nameInput");
+
+const saveNameButton =
+    document.getElementById("saveNameButton");
+
+const menuButton =
+    document.getElementById("menuButton");
+
+const attachButton =
+    document.getElementById("attachButton");
+
+
+/*
+====================================================
+ USER DATA
+====================================================
+*/
+
+let currentUser = null;
+
+let userName =
+    localStorage.getItem("chatku_name") || "";
+
+
+/*
+====================================================
+ NAME
+====================================================
+*/
+
+function openNameModal() {
+
+    nameModal.classList.add("show");
+
+    setTimeout(() => {
+
+        nameInput.focus();
+
+    }, 100);
+
+}
+
+
+if (!userName) {
+
+    openNameModal();
+
+}
+
+
+saveNameButton.addEventListener(
+    "click",
+    saveName
+);
+
+
+nameInput.addEventListener(
+    "keydown",
+    (event) => {
+
+        if (event.key === "Enter") {
+
+            saveName();
+
+        }
+
+    }
+);
+
+
+function saveName() {
+
+    const value =
+        nameInput.value.trim();
+
+    if (!value) {
+
+        alert(
+            "Masukkan nama terlebih dahulu."
+        );
+
+        return;
+
+    }
+
+    userName = value;
+
+    localStorage.setItem(
+        "chatku_name",
+        userName
+    );
+
+    nameModal.classList.remove("show");
+
+}
+
+
+/*
+====================================================
+ CHANGE NAME
+====================================================
+*/
+
+menuButton.addEventListener(
+    "click",
+    () => {
+
+        const value =
+            prompt(
+                "Masukkan nama baru:",
+                userName
+            );
+
+        if (!value) return;
+
+        const newName =
+            value.trim();
+
+        if (!newName) return;
+
+        userName =
+            newName;
+
+        localStorage.setItem(
+            "chatku_name",
+            userName
+        );
+
+    }
+);
+
+
+/*
+====================================================
+ FIREBASE LOGIN
+====================================================
+*/
+
+async function loginFirebase() {
+
+    try {
+
+        connection.textContent =
+            "Menghubungkan ke Firebase...";
+
+        connection.classList.add("show");
+
+        await signInAnonymously(auth);
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Firebase Auth Error:",
+            error
+        );
+
+        connection.textContent =
+            "Gagal terhubung: " +
+            error.message;
+
+        connection.classList.add("show");
+
+        statusText.textContent =
+            "Tidak terhubung";
+
+    }
+
+}
+
+
+loginFirebase();
+
+
+/*
+====================================================
+ AUTH STATE
+====================================================
+*/
+
+onAuthStateChanged(
+    auth,
+    (user) => {
+
+        if (!user) {
+
+            statusText.textContent =
+                "Offline";
+
+            return;
+
+        }
+
+        currentUser =
+            user;
+
+        statusText.textContent =
+            "online";
+
+        connection.classList.remove(
+            "show"
+        );
+
+        listenMessages();
+
+    }
+);
+
+
+/*
+====================================================
+ SEND MESSAGE
+====================================================
+*/
+
+sendButton.addEventListener(
+    "click",
+    sendMessage
+);
+
+
+async function sendMessage() {
+
+    const text =
+        input.value.trim();
+
+    if (!text) return;
+
+    if (!currentUser) {
+
+        alert(
+            "Belum terhubung ke Firebase."
+        );
+
+        return;
+
+    }
+
+    if (!userName) {
+
+        openNameModal();
+
+        return;
+
+    }
+
+
+    sendButton.disabled =
+        true;
+
+
+    try {
+
+        await addDoc(
+
+            collection(
+                db,
+                "rooms",
+                ROOM_ID,
+                "messages"
+            ),
+
+            {
+
+                text:
+                    text,
+
+                senderId:
+                    currentUser.uid,
+
+                senderName:
+                    userName,
+
+                createdAt:
+                    serverTimestamp()
+
+            }
+
+        );
+
+
+        input.value =
+            "";
+
+        resizeInput();
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Send Error:",
+            error
+        );
+
+        alert(
+            "Pesan gagal dikirim.\n\n" +
+            error.message
+        );
+
+    }
+
+
+    sendButton.disabled =
+        false;
+
+}
+
+
+/*
+====================================================
+ ENTER TO SEND
+====================================================
+*/
+
+input.addEventListener(
+    "keydown",
+    (event) => {
+
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey
+        ) {
+
+            event.preventDefault();
+
+            sendMessage();
+
+        }
+
+    }
+);
+
+
+/*
+====================================================
+ AUTO RESIZE TEXTAREA
+====================================================
+*/
+
+input.addEventListener(
+    "input",
+    resizeInput
+);
+
+
+function resizeInput() {
+
+    input.style.height =
+        "auto";
+
+    input.style.height =
+        Math.min(
+            input.scrollHeight,
+            110
+        ) + "px";
+
+}
+
+
+/*
+====================================================
+ REAL-TIME LISTENER
+====================================================
+*/
+
+function listenMessages() {
+
+    const messagesRef =
+        collection(
+            db,
+            "rooms",
+            ROOM_ID,
+            "messages"
+        );
+
+
+    const messagesQuery =
+        query(
+            messagesRef,
+            orderBy(
+                "createdAt",
+                "asc"
+            )
+        );
+
+
+    onSnapshot(
+
+        messagesQuery,
+
+        (snapshot) => {
+
+            renderAllMessages(
+                snapshot
+            );
+
+        },
+
+        (error) => {
+
+            console.error(
+                "Firestore Error:",
+                error
+            );
+
+            connection.textContent =
+                "Firestore error: " +
+                error.message;
+
+            connection.classList.add(
+                "show"
+            );
+
+        }
+
+    );
+
+}
+
+
+/*
+====================================================
+ RENDER ALL
+====================================================
+*/
+
+function renderAllMessages(
+    snapshot
+) {
+
+    chat.innerHTML = "";
+
+
+    if (snapshot.empty) {
+
+        chat.innerHTML = `
+            <div class="empty">
+                Belum ada pesan.<br>
+                Kirim pesan dari salah satu HP.
+            </div>
+        `;
+
+        return;
+
+    }
+
+
+    snapshot.forEach(
+        (doc) => {
+
+            const message =
+                doc.data();
+
+            renderMessage(
+                message
+            );
+
+        }
+    );
+
+
+    scrollBottom();
+
+}
+
+
+/*
+====================================================
+ RENDER MESSAGE
+====================================================
+*/
+
+function renderMessage(
+    message
+) {
+
+    const wrapper =
+        document.createElement(
+            "div"
+        );
+
+
+    const isMe =
+        currentUser &&
+        message.senderId ===
+        currentUser.uid;
+
+
+    wrapper.className =
+        "message " +
+        (
+            isMe
+                ? "me"
+                : "other"
+        );
+
+
+    const bubble =
+        document.createElement(
+            "div"
+        );
+
+    bubble.className =
+        "bubble";
+
+
+    const text =
+        document.createElement(
+            "span"
+        );
+
+    text.className =
+        "message-text";
+
+    text.textContent =
+        message.text || "";
+
+
+    const meta =
+        document.createElement(
+            "span"
+        );
+
+    meta.className =
+        "meta";
+
+
+    let time =
+        "";
+
+
+    if (message.createdAt) {
+
+        try {
+
+            const date =
+                message.createdAt.toDate();
+
+            time =
+                date.toLocaleTimeString(
+                    "id-ID",
+                    {
+                        hour:
+                            "2-digit",
+
+                        minute:
+                            "2-digit"
+                    }
+                );
+
+        }
+
+        catch (error) {
+
+            time = "";
+
+        }
+
+    }
+
+
+    if (isMe) {
+
+        meta.innerHTML =
+            time +
+            ' <span class="check">✓✓</span>';
+
+    }
+
+    else {
+
+        meta.textContent =
+            time;
+
+    }
+
+
+    bubble.appendChild(
+        text
+    );
+
+    bubble.appendChild(
+        meta
+    );
+
+
+    wrapper.appendChild(
+        bubble
+    );
+
+
+    chat.appendChild(
+        wrapper
+    );
+
+}
+
+
+/*
+====================================================
+ SCROLL BOTTOM
+====================================================
+*/
+
+function scrollBottom() {
+
+    requestAnimationFrame(
+        () => {
+
+            chat.scrollTop =
+                chat.scrollHeight;
+
+        }
+    );
+
+}
+
+
+/*
+====================================================
+ ATTACH BUTTON
+====================================================
+*/
+
+attachButton.addEventListener(
+    "click",
+    () => {
+
+        alert(
+            "Untuk versi pertama, tombol ini belum digunakan. Setelah chat teks berhasil, kita bisa tambahkan kirim foto/file."
+        );
+
+    }
+);
+
+
+/*
+====================================================
+ NETWORK STATUS
+====================================================
+*/
+
+window.addEventListener(
+    "offline",
+    () => {
+
+        statusText.textContent =
+            "offline";
+
+        connection.textContent =
+            "Internet terputus.";
+
+        connection.classList.add(
+            "show"
+        );
+
+    }
+);
+
+
+window.addEventListener(
+    "online",
+    () => {
+
+        statusText.textContent =
+            "online";
+
+        connection.classList.remove(
+            "show"
+        );
+
+    }
+);
+
+</script>
+
+</body>
+</html>
